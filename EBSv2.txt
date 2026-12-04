@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <title>EBS Alliance City Layout Map (Domain Bonuses: 74 Cities)</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-map: #eef8fc;
+      --grid-line: #d6ecf5;
+      --tile-blue: #33617d;
+      --tile-gold: #e8dc6b;
+      --tile-lime: #d9e645;
+      --tile-pink: #ee3a63;
+      --tile-purple: #7e22ce;
+      --purple-hq: #6a2c70;
+      --purple-zone: rgba(168, 127, 189, 0.22);
+      --center-zone: rgba(100, 116, 139, 0.14);
+      --cyan-flag: #56ccf2;
+      --factory-bg: #4a4a4a;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-ui: #cbd5e1;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --violet: #7c3aed;
+      --violet-hover: #6d28d9;
+      --emerald: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Noto Sans TC", "PingFang TC", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-ui);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    /* Segmented Language Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .stats-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-violet {
+      background: var(--violet);
+      color: #fff;
+    }
+    .btn-violet:hover { background: var(--violet-hover); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    .btn-secondary {
+      background: #f8fafc;
+      color: #1e293b;
+      border-color: var(--border-ui);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+    .btn-danger:hover { background: #ffe4e6; }
+
+    .search-box {
+      padding: 5px 9px;
+      border: 1px solid var(--border-ui);
+      border-radius: 9px;
+      font-size: 12px;
+      width: 140px;
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+    .search-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Zoom & Hint Sub-bar */
+    .zoom-bar {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border-ui);
+      background: #f8fafc;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:hover { background: #e2e8f0; }
+
+    /* Map Viewport */
+    .map-viewport {
+      flex: 1;
+      width: 100%;
+      min-height: 62vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      background: #cbd5e1;
+      position: relative;
+    }
+
+    .map-scroll-sizer {
+      position: relative;
+      margin: 0 auto;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-map);
+      border: 2px solid #94a3b8;
+    }
+
+    /* 44 half-units wide (1188px) x 30 half-units high (810px), UNIT = 27px */
+    .map-board {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1188px;
+      height: 810px;
+      transform-origin: 0 0;
+      background-color: var(--bg-map);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 54px 54px;
+      user-select: none;
+    }
+
+    /* Top-left EBS & Domain Bonuses Header */
+    .map-header-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .ebs-white-box {
+      background: #ffffff;
+      padding: 16px 42px 16px 26px;
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 2px;
+      color: #0a0a0a;
+      display: inline-block;
+    }
+
+    .domain-subtitle {
+      padding: 12px 26px;
+      font-size: 32px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    .zone-box {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Seamless City Tiles (54px x 54px = 2x2 half-units, subtle 1px inner border) */
+    .city-tile {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 4px;
+      background-color: var(--tile-blue);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      cursor: pointer;
+      z-index: 10;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      text-align: center;
+      overflow: hidden;
+      transition: background-color 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .city-tile:hover {
+      z-index: 20;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      border-color: #ffffff;
+    }
+
+    .city-tile.color-gold {
+      background-color: var(--tile-gold);
+      color: #1e293b;
+      border-color: rgba(161, 98, 7, 0.45);
+    }
+
+    .city-tile.color-lime {
+      background-color: var(--tile-lime);
+      color: #1e293b;
+      border-color: rgba(101, 163, 13, 0.45);
+    }
+
+    .city-tile.color-pink {
+      background-color: var(--tile-pink);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .city-tile.color-purple {
+      background-color: var(--tile-purple);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .city-tile.is-selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: -2px;
+      z-index: 25;
+    }
+
+    .city-tile.tap-ready {
+      outline: 2px dashed #10b981;
+      outline-offset: -3px;
+    }
+
+    .city-tile.search-hit {
+      outline: 3px solid #ef4444;
+      box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.45);
+      z-index: 24;
+    }
+
+    .tile-num {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.1;
+      opacity: 0.96;
+    }
+
+    .tile-name {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 2px;
+      max-width: 100%;
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Bear Traps: 3x3 half-units = 81px x 81px */
+    .struct-bear {
+      position: absolute;
+      width: 81px;
+      height: 81px;
+      background: #09090b;
+      color: #ffffff;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 2px 4px;
+      pointer-events: none;
+    }
+
+    .bear-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      text-align: center;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* Purple Alliance HQ Castle: 3x3 half-units = 81px x 81px */
+    .struct-castle {
+      position: absolute;
+      width: 81px;
+      height: 81px;
+      background: var(--purple-hq);
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Resource Factories: 2x2 half-units = 54px x 54px */
+    .struct-factory {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      background: var(--factory-bg);
+      border-radius: 4px;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Cyan Flags: 1x1 half-unit = 27px x 27px */
+    .struct-flag {
+      position: absolute;
+      width: 27px;
+      height: 27px;
+      background: var(--cyan-flag);
+      border-radius: 3px;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    /* Slide-over Drawers */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      z-index: 50;
+      box-shadow: -8px 0 25px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease-out;
+    }
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-ui);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .drawer-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .drawer-tools {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .drawer-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .member-card:hover {
+      border-color: #a78bfa;
+    }
+    .member-card.active-tap {
+      background: #ecfdf5;
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+
+    .badge-r4 {
+      background: #f59e0b;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
+    .badge-cell {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+    .text-input:focus, .textarea-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chip-pool {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .member-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .member-chip:hover {
+      background: #ede9fe;
+      border-color: #8b5cf6;
+    }
+    .member-chip.r4 {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch-btn.active {
+      border-color: #0f172a;
+      transform: scale(1.04);
+    }
+
+    /* Dropzone for JSON file */
+    .drop-zone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+
+    /* Floating Quick-Assign Banner */
+    .floating-banner {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: #059669;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(5, 150, 105, 0.4);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 2px solid #fff;
+      max-width: 92vw;
+    }
+    .floating-banner.show {
+      display: flex;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Toolbar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <span id="brandTitle" class="brand-badge">EBS City Layout Map</span>
+
+      <!-- 3-Language Segmented Switcher (EN default) -->
+      <div class="lang-switcher" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-lang="zh">繁中</button>
+      </div>
+
+      <span id="assignedCounter" class="stats-pill">Assigned 1 / 100</span>
+      <input id="searchInput" type="text" class="search-box" placeholder="🔍 Search # or name..." />
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="openMembersBtn" class="btn btn-violet">👥 Roster (89)</button>
+      <button id="openRosterBtn" class="btn btn-secondary">📋 City List</button>
+      <button id="copyShareCodeBtn" class="btn btn-emerald">🔗 Share Code</button>
+      <button id="openImportBtn" class="btn btn-secondary">📥 Import / Merge</button>
+      <button id="exportJsonBtn" class="btn btn-secondary">💾 Export JSON</button>
+      <button id="exportPngBtn" class="btn btn-primary">🖼️ Export HD Image</button>
+      <button id="resetMapBtn" class="btn btn-danger">🔄 Reset</button>
+    </div>
+  </header>
+
+  <!-- Zoom & Instruction Bar -->
+  <div class="zoom-bar">
+    <div id="hintText">💡 <strong>Tip:</strong> Tap any numbered cell (1–100) to enter a player name or pick from the 89-member roster.</div>
+    <div class="zoom-controls">
+      <button id="centerCoreBtn" class="btn btn-secondary" style="padding:4px 8px; font-size:11px;">🎯 Center #1</button>
+      <button id="fitScreenBtn" class="btn btn-secondary" style="padding:4px 8px; font-size:11px;">Fit Screen</button>
+      <span id="zoomTextLabel">Zoom:</span>
+      <button id="zoomOutBtn" class="zoom-btn" title="Zoom Out">−</button>
+      <span id="zoomLabel" style="font-weight:800; min-width:40px; text-align:center;">65%</span>
+      <button id="zoomInBtn" class="zoom-btn" title="Zoom In">+</button>
+    </div>
+  </div>
+
+  <!-- Main Map Canvas Viewport -->
+  <main id="mapViewport" class="map-viewport">
+    <div id="mapScrollSizer" class="map-scroll-sizer">
+      <div id="mapBoard" class="map-board">
+        <!-- Top-left EBS & Domain Bonuses Header -->
+        <div class="map-header-overlay">
+          <div class="ebs-white-box">EBS</div>
+          <div class="domain-subtitle">Domain Bonuses: 74 Cities</div>
+        </div>
+        <!-- Dynamic Map Layers -->
+        <div id="zonesLayer"></div>
+        <div id="structuresLayer"></div>
+        <div id="tilesLayer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Drawer Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <!-- Drawer 1: Alliance Roster (89 Members) -->
+  <aside id="membersDrawer" class="drawer-panel">
+    <div class="drawer-header">
+      <div>
+        <div id="membersDrawerTitle" class="drawer-title">👥 EBS Alliance Roster (89)</div>
+        <div id="memberDrawerStats" class="drawer-sub">Tap "Quick Assign" then tap cells on the map</div>
+      </div>
+      <button id="closeMembersDrawer" class="btn btn-secondary" style="padding:5px 10px;">✕</button>
+    </div>
+    <div class="drawer-tools">
+      <div class="drawer-row">
+        <input id="memberSearchInput" type="text" class="text-input" style="padding:6px 10px; font-size:13px;" placeholder="Search member name..." />
+        <select id="memberFilterSelect" class="select-input" style="width:140px; padding:6px 8px; font-size:12px; font-weight:700;">
+          <option value="all">All (89)</option>
+          <option value="unassigned">Unassigned</option>
+          <option value="assigned">Assigned</option>
+          <option value="R4">R4 Officers</option>
+        </select>
+      </div>
+      <div class="drawer-row" style="justify-content:space-between;">
+        <span id="memberPlacedSummary" style="font-size:12px; font-weight:800; color:#6d28d9;">Placed 0 / 89</span>
+        <button id="autoFillPowerBtn" class="btn btn-primary" style="padding:5px 10px; font-size:12px;">⚡ Auto-Fill Empty by Power</button>
+      </div>
+    </div>
+    <div id="membersListBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Drawer 2: City Index List (#1 ~ #100) -->
+  <aside id="rosterDrawer" class="drawer-panel">
+    <div class="drawer-header">
+      <div>
+        <div id="rosterDrawerTitle" class="drawer-title">📋 City Index List (#1 ~ #100)</div>
+        <div id="rosterDrawerSub" class="drawer-sub">Edit player names directly by cell number</div>
+      </div>
+      <button id="closeRosterDrawer" class="btn btn-secondary" style="padding:5px 10px;">✕</button>
+    </div>
+    <div class="drawer-tools">
+      <div class="drawer-row">
+        <select id="rosterFilterSelect" class="select-input" style="padding:6px 10px; font-size:13px; font-weight:700;">
+          <option value="all">Show All 100 Slots</option>
+          <option value="filled">Assigned Only</option>
+          <option value="empty">Empty Only</option>
+        </select>
+        <button id="copyTextListBtn" class="btn btn-secondary" style="font-size:12px;">Copy Text List</button>
+      </div>
+    </div>
+    <div id="rosterListBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Modal 1: Cell Editor -->
+  <div id="editTileModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="modalTileBadge" style="background:#0f172a; color:#fff; font-weight:900; font-size:13px; padding:3px 10px; border-radius:8px;">#1</span>
+          <span id="modalEditTitle" style="font-weight:800; font-size:15px;">Edit City Slot</span>
+        </div>
+        <button id="closeEditModal" class="btn btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label id="modalInputLabel" style="display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:4px;">Player Name (type custom name or tap a member below):</label>
+          <input id="modalNameInput" type="text" class="text-input" maxlength="24" placeholder="Enter player name..." />
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <span id="modalQuickPickLabel" style="font-size:12px; font-weight:800; color:#6d28d9;">⚡ Quick-Pick Alliance Member:</span>
+            <label style="font-size:11px; font-weight:700; color:#64748b; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input id="modalOnlyUnassigned" type="checkbox" checked />
+              <span id="modalUnassignedOnlyLabel">Unassigned only</span>
+            </label>
+          </div>
+          <div id="modalMemberChips" class="chip-pool"></div>
+        </div>
+
+        <div>
+          <label id="modalColorLabel" style="display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:6px;">Cell Highlight Color:</label>
+          <div id="colorSwatches" class="color-swatches">
+            <button type="button" class="swatch-btn" data-color="blue" style="background:#33617d; color:#fff;">Default Blue</button>
+            <button type="button" class="swatch-btn" data-color="gold" style="background:#e8dc6b; color:#1e293b;">Gold #1</button>
+            <button type="button" class="swatch-btn" data-color="lime" style="background:#d9e645; color:#1e293b;">Lime</button>
+            <button type="button" class="swatch-btn" data-color="pink" style="background:#ee3a63; color:#fff;">Pink</button>
+            <button type="button" class="swatch-btn" data-color="purple" style="background:#7e22ce; color:#fff;">Royal Purple</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div style="display:flex; gap:6px;">
+          <button id="prevTileBtn" class="btn btn-secondary" style="padding:7px 10px;">◀ Prev</button>
+          <button id="nextTileBtn" class="btn btn-secondary" style="padding:7px 10px;">Next ▶</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="clearTileBtn" class="btn btn-danger" style="padding:7px 10px;">Clear</button>
+          <button id="saveTileBtn" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Import / Merge Collaboration -->
+  <div id="importModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="importModalTitle" style="font-weight:900; font-size:15px;">📥 Import / Multi-Officer Merge</span>
+        <button id="closeImportModal" class="btn btn-secondary" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label id="importModeLabel" style="display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:4px;">Import Mode:</label>
+          <select id="importModeSelect" class="select-input" style="font-weight:700;">
+            <option value="merge">🧩 Smart Merge (Keep existing, fill empty slots only)</option>
+            <option value="overwrite">🔄 Overwrite All (Replace entire layout)</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="importTextLabel" style="display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:4px;">Method A — Paste Share Code (EBS#...) or Text List (1: PlayerA):</label>
+          <textarea id="importTextArea" class="textarea-input" rows="4" placeholder="Paste EBS#... share code or lines like '1: PlayerA'..."></textarea>
+        </div>
+
+        <div>
+          <label id="importFileLabel" style="display:block; font-size:12px; font-weight:800; color:#475569; margin-bottom:4px;">Method B — Upload or Drag & Drop Save File (.json):</label>
+          <div id="jsonDropZone" class="drop-zone">
+            <div id="dropZoneText" style="font-size:12.5px; font-weight:700; color:#475569;">📂 Click to select or drag & drop .json file here</div>
+            <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button id="cancelImportBtn" class="btn btn-secondary">Cancel</button>
+        <button id="confirmImportBtn" class="btn btn-emerald">Run Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Quick-Assign Banner -->
+  <div id="floatingTapBanner" class="floating-banner">
+    <span id="floatingTapText">🎯 Tap a cell to place: -</span>
+    <button id="cancelTapModeBtn" style="background:#064e3b; color:#fff; border:none; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;">Done</button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // High-precision half-unit grid: UNIT = 27px (1 standard city tile = 2x2 units = 54px x 54px)
+      const UNIT = 27;
+      const GRID_COLS = 44; // 44 * 27 = 1188px
+      const GRID_ROWS = 30; // 30 * 27 = 810px
+      const MAP_W = GRID_COLS * UNIT;
+      const MAP_H = GRID_ROWS * UNIT;
+      const STORAGE_KEY = 'ebs_city_map_v6';
+      const LANG_STORAGE_KEY = 'ebs_city_map_lang_v6';
+
+      // Safe localStorage wrapper
+      const safeStore = {
+        get: function (key) {
+          try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        },
+        set: function (key, val) {
+          try { window.localStorage.setItem(key, val); } catch (e) {}
+        }
+      };
+
+      // Full i18n Dictionary (Default: 'en')
+      const I18N = {
+        en: {
+          docTitle: 'EBS Alliance City Layout Map (Domain Bonuses: 74 Cities)',
+          brandTitle: 'EBS City Layout Map',
+          assignedCounter: (n) => `Assigned ${n} / 100`,
+          searchPlaceholder: '🔍 Search # or name...',
+          btnMembers: '👥 Roster (89)',
+          btnRoster: '📋 City List',
+          btnShareCode: '🔗 Share Code',
+          btnImport: '📥 Import / Merge',
+          btnExportJson: '💾 Export JSON',
+          btnExportPng: '🖼️ Export HD Image',
+          btnReset: '🔄 Reset',
+          btnResetConfirm: '⚠️ Confirm Reset?',
+          hintHtml: '💡 <strong>Tip:</strong> Tap any numbered cell (1–100) to enter a player name or pick from the 89-member roster.',
+          btnCenterCore: '🎯 Center #1',
+          btnFitScreen: 'Fit Screen',
+          zoomLabel: 'Zoom:',
+          membersDrawerTitle: '👥 EBS Alliance Roster (89)',
+          memberDrawerStats: 'Tap "Quick Assign" then tap cells on the map',
+          memberSearchPlaceholder: 'Search member name...',
+          filterAll: 'All (89)',
+          filterUnassigned: 'Unassigned',
+          filterAssigned: 'Assigned',
+          filterR4: 'R4 Officers',
+          memberPlacedSummary: (n, total) => `Placed ${n} / ${total}`,
+          btnAutoFill: '⚡ Auto-Fill Empty by Power',
+          btnQuickAssign: 'Quick Assign',
+          btnWaitingTap: 'Tap cell...',
+          unassignedTag: 'Unassigned',
+          rosterDrawerTitle: '📋 City Index List (#1 ~ #100)',
+          rosterDrawerSub: 'Edit player names directly by cell number',
+          rosterFilterAll: 'Show All 100 Slots',
+          rosterFilterFilled: 'Assigned Only',
+          rosterFilterEmpty: 'Empty Only',
+          btnCopyTextList: 'Copy Text List',
+          emptySlotPlaceholder: 'Empty...',
+          modalEditTitle: 'Edit City Slot',
+          modalInputLabel: 'Player Name (type custom name or tap a member below):',
+          modalInputPlaceholder: 'Enter player name...',
+          modalQuickPickLabel: '⚡ Quick-Pick Alliance Member:',
+          modalUnassignedOnly: 'Unassigned only',
+          modalColorLabel: 'Cell Highlight Color:',
+          colorBlue: 'Default Blue',
+          colorGold: 'Gold #1',
+          colorLime: 'Lime',
+          colorPink: 'Pink',
+          colorPurple: 'Royal Purple',
+          btnPrev: '◀ Prev',
+          btnNext: 'Next ▶',
+          btnClear: 'Clear',
+          btnSave: 'Save',
+          noMatchingMembers: 'No matching members',
+          importModalTitle: '📥 Import / Multi-Officer Merge',
+          importModeLabel: 'Import Mode:',
+          importModeMerge: '🧩 Smart Merge (Keep existing, fill empty slots only)',
+          importModeOverwrite: '🔄 Overwrite All (Replace entire layout)',
+          importTextLabel: 'Method A — Paste Share Code (EBS#...) or Text List (1: PlayerA):',
+          importTextPlaceholder: "Paste EBS#... share code or lines like '1: PlayerA'...",
+          importFileLabel: 'Method B — Upload or Drag & Drop Save File (.json):',
+          dropZoneText: '📂 Click to select or drag & drop .json file here',
+          btnCancel: 'Cancel',
+          btnConfirmImport: 'Run Import',
+          floatingTapText: (name) => `🎯 Tap a cell to place: ${name}`,
+          btnDone: 'Done',
+          toastPlaced: (name, id) => `✅ Assigned "${name}" to #${id}`,
+          toastAllPlaced: '🎉 All 89 alliance members have been placed!',
+          toastSelectedTap: (name) => `🎯 Selected "${name}" — tap any cell on the map`,
+          toastAutoFilled: (n) => `⚡ Auto-filled ${n} empty slots by power!`,
+          toastCopiedList: '📋 Copied text list to clipboard!',
+          toastCopiedShare: '🔗 Share Code copied! Paste in group chat to collaborate.',
+          toastImportSuccess: (n) => `✅ Import complete! Updated ${n} city slots.`,
+          toastImportError: '❌ Invalid format. Please check your Share Code or JSON file.',
+          toastJsonDownloaded: '💾 Downloaded JSON save file!',
+          toastPngDownloaded: '🖼️ Exported HD PNG map image!',
+          toastResetDone: '🔄 Map has been reset to default layout.',
+          tileTooltipEmpty: ' (Tap to assign)',
+          pngLegendBear: 'Bear Trap',
+          pngLegendHQ: 'Alliance HQ',
+          pngLegendGold: 'Core #1',
+          pngLegendAssigned: (n) => `Assigned: ${n}/100`
+        },
+        ko: {
+          docTitle: 'EBS 연맹 도시 배치도 (Domain Bonuses: 74 Cities)',
+          brandTitle: 'EBS 연맹 도시 배치도',
+          assignedCounter: (n) => `배치 완료 ${n} / 100`,
+          searchPlaceholder: '🔍 번호 또는 이름 검색...',
+          btnMembers: '👥 연맹원 (89명)',
+          btnRoster: '📋 번호 목록',
+          btnShareCode: '🔗 공유 코드',
+          btnImport: '📥 불러오기 / 병합',
+          btnExportJson: '💾 저장 파일(.json)',
+          btnExportPng: '🖼️ 고화질 이미지 저장',
+          btnReset: '🔄 초기화',
+          btnResetConfirm: '⚠️ 정말 초기화할까요?',
+          hintHtml: '💡 <strong>사용 팁:</strong> 지도의 번호 칸(1~100)을 클릭하여 닉네임을 입력하거나 89명의 연맹원 명단에서 바로 선택하세요.',
+          btnCenterCore: '🎯 #1 중앙 보기',
+          btnFitScreen: '화면 맞춤',
+          zoomLabel: '확대/축소:',
+          membersDrawerTitle: '👥 EBS 연맹원 명단 (89명)',
+          memberDrawerStats: '"빠른 배치"를 누른 뒤 지도 칸을 터치하세요',
+          memberSearchPlaceholder: '연맹원 닉네임 검색...',
+          filterAll: '전체 (89명)',
+          filterUnassigned: '미배치',
+          filterAssigned: '배치됨',
+          filterR4: 'R4 간부',
+          memberPlacedSummary: (n, total) => `배치됨 ${n} / ${total}명`,
+          btnAutoFill: '⚡ 전투력순 빈칸 자동 채우기',
+          btnQuickAssign: '빠른 배치',
+          btnWaitingTap: '칸 선택 중...',
+          unassignedTag: '미배치',
+          rosterDrawerTitle: '📋 도시 번호 목록 (#1 ~ #100)',
+          rosterDrawerSub: '번호별로 플레이어 이름을 직접 수정할 수 있습니다',
+          rosterFilterAll: '전체 100칸 보기',
+          rosterFilterFilled: '배치된 칸만',
+          rosterFilterEmpty: '빈칸만 보기',
+          btnCopyTextList: '텍스트 명단 복사',
+          emptySlotPlaceholder: '빈칸...',
+          modalEditTitle: '도시 자리 편집',
+          modalInputLabel: '플레이어 이름 (직접 입력 또는 아래 연맹원 클릭):',
+          modalInputPlaceholder: '플레이어 이름 입력...',
+          modalQuickPickLabel: '⚡ 연맹원 빠른 선택:',
+          modalUnassignedOnly: '미배치 인원만',
+          modalColorLabel: '칸 강조 색상:',
+          colorBlue: '기본 블루',
+          colorGold: '골드 #1',
+          colorLime: '라임',
+          colorPink: '핑크',
+          colorPurple: '로열 퍼플',
+          btnPrev: '◀ 이전',
+          btnNext: '다음 ▶',
+          btnClear: '비우기',
+          btnSave: '저장',
+          noMatchingMembers: '일치하는 연맹원이 없습니다',
+          importModalTitle: '📥 불러오기 / 공동 편집 병합',
+          importModeLabel: '병합 방식:',
+          importModeMerge: '🧩 스마트 병합 (기존 이름 유지, 빈칸만 채우기)',
+          importModeOverwrite: '🔄 전체 덮어쓰기 (불러온 배치로 전체 교체)',
+          importTextLabel: '방법 A — 공유 코드(EBS#...) 또는 텍스트 명단(1: 닉네임) 붙여넣기:',
+          importTextPlaceholder: "EBS#... 공유 코드 또는 '1: 닉네임' 형식을 붙여넣으세요...",
+          importFileLabel: '방법 B — 저장 파일(.json) 선택 또는 드래그 앤 드롭:',
+          dropZoneText: '📂 클릭하여 .json 파일 선택 또는 여기로 드래그',
+          btnCancel: '취소',
+          btnConfirmImport: '불러오기 실행',
+          floatingTapText: (name) => `🎯 배치할 칸을 클릭하세요: ${name}`,
+          btnDone: '종료',
+          toastPlaced: (name, id) => `✅ "${name}" 님을 #${id} 자리에 배치했습니다`,
+          toastAllPlaced: '🎉 89명의 연맹원 배치가 모두 완료되었습니다!',
+          toastSelectedTap: (name) => `🎯 "${name}" 선택됨 — 지도에서 원하는 칸을 클릭하세요`,
+          toastAutoFilled: (n) => `⚡ 전투력 순으로 빈칸 ${n}개를 자동 배치했습니다!`,
+          toastCopiedList: '📋 텍스트 명단이 클립보드에 복사되었습니다!',
+          toastCopiedShare: '🔗 공유 코드 복사 완료! 채팅방에 붙여넣어 이어서 편집하세요.',
+          toastImportSuccess: (n) => `✅ 불러오기 완료! 총 ${n}개 칸이 업데이트되었습니다.`,
+          toastImportError: '❌ 형식이 올바르지 않습니다. 공유 코드나 JSON 파일을 확인하세요.',
+          toastJsonDownloaded: '💾 JSON 저장 파일을 다운로드했습니다!',
+          toastPngDownloaded: '🖼️ 고화질 PNG 배치도 이미지를 저장했습니다!',
+          toastResetDone: '🔄 지도가 초기 상태로 리셋되었습니다.',
+          tileTooltipEmpty: ' (클릭하여 이름 입력)',
+          pngLegendBear: '곰 사냥터',
+          pngLegendHQ: '연맹 본부',
+          pngLegendGold: '핵심 #1',
+          pngLegendAssigned: (n) => `배치 현황: ${n}/100`
+        },
+        zh: {
+          docTitle: 'EBS 聯盟城池配置圖 (Domain Bonuses: 74 Cities)',
+          brandTitle: 'EBS 城池配置圖',
+          assignedCounter: (n) => `已配置 ${n} / 100 格`,
+          searchPlaceholder: '🔍 搜尋編號或名字...',
+          btnMembers: '👥 聯盟成員 (89人)',
+          btnRoster: '📋 城池總覽',
+          btnShareCode: '🔗 分享代碼',
+          btnImport: '📥 導入 / 合併',
+          btnExportJson: '💾 匯出存檔',
+          btnExportPng: '🖼️ 匯出高清圖片',
+          btnReset: '🔄 重置',
+          btnResetConfirm: '⚠️ 確定重置？',
+          hintHtml: '💡 <strong>操作提示：</strong>點擊地圖上的任一編號方框（1–100）即可輸入玩家名字，或直接從 89 人聯盟名單點選派駐。',
+          btnCenterCore: '🎯 定位 #1 核心',
+          btnFitScreen: '適應螢幕',
+          zoomLabel: '縮放：',
+          membersDrawerTitle: '👥 EBS 聯盟成員名單 (89人)',
+          memberDrawerStats: '點選「點選派駐」後再點擊地圖方框即可放置',
+          memberSearchPlaceholder: '搜尋成員名稱...',
+          filterAll: '全部 (89人)',
+          filterUnassigned: '僅未分配',
+          filterAssigned: '已上圖',
+          filterR4: '僅 R4 幹部',
+          memberPlacedSummary: (n, total) => `已派駐 ${n} / ${total} 人`,
+          btnAutoFill: '⚡ 依戰力自動填入空位',
+          btnQuickAssign: '點選派駐',
+          btnWaitingTap: '待點擊...',
+          unassignedTag: '未分配',
+          rosterDrawerTitle: '📋 城池編號總覽 (#1 ~ #100)',
+          rosterDrawerSub: '可直接在此快速修改各編號玩家名稱',
+          rosterFilterAll: '顯示全部 100 個編號',
+          rosterFilterFilled: '僅顯示已填寫',
+          rosterFilterEmpty: '僅顯示空位',
+          btnCopyTextList: '複製文字名單',
+          emptySlotPlaceholder: '空位...',
+          modalEditTitle: '編輯城池配置',
+          modalInputLabel: '玩家名稱（可直接打字，或從下方點選聯盟成員）：',
+          modalInputPlaceholder: '輸入玩家名稱...',
+          modalQuickPickLabel: '⚡ 快速點選聯盟成員填入：',
+          modalUnassignedOnly: '僅顯示未分配',
+          modalColorLabel: '方框底色標記：',
+          colorBlue: '標準藍',
+          colorGold: '核心金 #1',
+          colorLime: '亮黃綠',
+          colorPink: '警戒粉',
+          colorPurple: '皇室紫',
+          btnPrev: '◀ 上一格',
+          btnNext: '下一格 ▶',
+          btnClear: '清空',
+          btnSave: '確定儲存',
+          noMatchingMembers: '無符合的成員',
+          importModalTitle: '📥 導入 / 多人接力合併',
+          importModeLabel: '合併模式：',
+          importModeMerge: '🧩 智慧合併（保留現有名字，僅補齊空位）',
+          importModeOverwrite: '🔄 完整覆蓋（完全載入對方的配置進度）',
+          importTextLabel: '方式 A — 貼上分享代碼（EBS#...）或文字名單（1: 玩家A）：',
+          importTextPlaceholder: "請貼上 EBS# 開頭的分享代碼，或每行一筆「1: 玩家名稱」...",
+          importFileLabel: '方式 B — 選擇或拖曳存檔檔案（.json）：',
+          dropZoneText: '📂 點擊選擇檔案，或將 .json 存檔拖曳至此處',
+          btnCancel: '取消',
+          btnConfirmImport: '執行導入',
+          floatingTapText: (name) => `🎯 點擊地圖方框放置：${name}`,
+          btnDone: '結束派駐',
+          toastPlaced: (name, id) => `✅ 已將「${name}」派駐至 #${id}`,
+          toastAllPlaced: '🎉 89 位聯盟成員已全數派駐完成！',
+          toastSelectedTap: (name) => `🎯 已選取「${name}」，請點擊地圖方框放置`,
+          toastAutoFilled: (n) => `⚡ 已自動將 ${n} 位未分配成員依戰力填入空位！`,
+          toastCopiedList: '📋 已複製文字名單到剪貼簿！',
+          toastCopiedShare: '🔗 已複製分享代碼！可直接貼到群組接力編輯',
+          toastImportSuccess: (n) => `✅ 導入成功！共更新了 ${n} 個城池配置`,
+          toastImportError: '❌ 導入格式錯誤，請確認代碼或檔案是否完整',
+          toastJsonDownloaded: '💾 已下載 JSON 存檔！',
+          toastPngDownloaded: '🖼️ 已匯出高清 PNG 配置圖！',
+          toastResetDone: '🔄 地圖已重置為初始狀態',
+          tileTooltipEmpty: ' (點擊編寫名字)',
+          pngLegendBear: '熊坑',
+          pngLegendHQ: '聯盟王城',
+          pngLegendGold: '核心 #1',
+          pngLegendAssigned: (n) => `已配置：${n}/100`
+        }
+      };
+
+      // Pixel-Calibrated 1 ~ 100 City Layout in Half-Units (0-indexed; standard tile = 2x2 units)
+      const CITY_LAYOUT = [
+        // Row 6
+        { id: 7, r: 6, c: 8, color: 'blue' },
+        { id: 8, r: 6, c: 10, color: 'blue' },
+        { id: 9, r: 6, c: 12, color: 'blue' },
+        { id: 10, r: 6, c: 14, color: 'blue' },
+        { id: 11, r: 6, c: 16, color: 'blue' },
+        { id: 73, r: 6, c: 28, color: 'blue' },
+        { id: 74, r: 6, c: 30, color: 'blue' },
+        { id: 75, r: 6, c: 32, color: 'blue' },
+        { id: 76, r: 6, c: 34, color: 'blue' },
+
+        // Row 8
+        { id: 12, r: 8, c: 10, color: 'blue' },
+        { id: 2, r: 8, c: 12, color: 'lime' },
+        { id: 13, r: 8, c: 14, color: 'blue' },
+        { id: 14, r: 8, c: 16, color: 'blue' },
+        { id: 15, r: 8, c: 18, color: 'blue' },
+        { id: 45, r: 8, c: 20, color: 'blue' },
+        { id: 46, r: 8, c: 22, color: 'blue' },
+        { id: 47, r: 8, c: 24, color: 'blue' },
+        { id: 48, r: 8, c: 26, color: 'blue' },
+        { id: 77, r: 8, c: 28, color: 'blue' },
+        { id: 78, r: 8, c: 30, color: 'blue' },
+        { id: 3, r: 8, c: 32, color: 'lime' },
+        { id: 79, r: 8, c: 34, color: 'blue' },
+
+        // Row 10 (+ #84 stepped down 1 half-unit at Row 11, c=34)
+        { id: 16, r: 10, c: 6, color: 'blue' },
+        { id: 17, r: 10, c: 8, color: 'blue' },
+        { id: 18, r: 10, c: 10, color: 'blue' },
+        { id: 19, r: 10, c: 12, color: 'blue' },
+        { id: 20, r: 10, c: 14, color: 'blue' },
+        { id: 49, r: 10, c: 16, color: 'blue' },
+        { id: 50, r: 10, c: 18, color: 'blue' },
+        { id: 51, r: 10, c: 20, color: 'blue' },
+        { id: 52, r: 10, c: 22, color: 'blue' },
+        { id: 53, r: 10, c: 24, color: 'blue' },
+        { id: 80, r: 10, c: 26, color: 'blue' },
+        { id: 81, r: 10, c: 28, color: 'blue' },
+        { id: 82, r: 10, c: 30, color: 'blue' },
+        { id: 83, r: 10, c: 32, color: 'blue' },
+        { id: 84, r: 11, c: 34, color: 'blue' },
+
+        // Left Wing (c = 6, 8, 10)
+        { id: 21, r: 12, c: 6, color: 'blue' },
+        { id: 22, r: 12, c: 8, color: 'blue' },
+        { id: 23, r: 12, c: 10, color: 'blue' },
+
+        { id: 24, r: 14, c: 6, color: 'blue' },
+        { id: 4, r: 14, c: 8, color: 'lime' },
+        { id: 25, r: 14, c: 10, color: 'blue' },
+
+        { id: 26, r: 16, c: 6, color: 'blue' },
+        { id: 27, r: 16, c: 8, color: 'blue' },
+        { id: 28, r: 16, c: 10, color: 'blue' },
+
+        { id: 29, r: 18, c: 6, color: 'blue' },
+        { id: 30, r: 18, c: 8, color: 'blue' },
+        { id: 31, r: 18, c: 10, color: 'blue' },
+
+        { id: 35, r: 20, c: 6, color: 'blue' },
+        { id: 36, r: 20, c: 8, color: 'blue' },
+        { id: 37, r: 20, c: 10, color: 'blue' },
+
+        // Left Inner Column & Bottom Left Extension
+        { id: 54, r: 12, c: 16, color: 'pink' },
+        { id: 55, r: 12, c: 18, color: 'blue' },
+
+        { id: 58, r: 14, c: 16, color: 'pink' },
+        { id: 59, r: 14, c: 18, color: 'blue' },
+
+        { id: 64, r: 16, c: 16, color: 'blue' },
+        { id: 65, r: 16, c: 18, color: 'blue' },
+
+        { id: 32, r: 18, c: 12, color: 'blue' },
+        { id: 33, r: 18, c: 14, color: 'blue' },
+        { id: 34, r: 18, c: 16, color: 'blue' },
+        { id: 70, r: 18, c: 18, color: 'blue' },
+
+        { id: 38, r: 20, c: 12, color: 'blue' },
+        { id: 5, r: 20, c: 14, color: 'lime' },
+        { id: 39, r: 20, c: 16, color: 'blue' },
+        { id: 40, r: 20, c: 18, color: 'blue' },
+
+        { id: 41, r: 22, c: 12, color: 'blue' },
+        { id: 42, r: 22, c: 14, color: 'blue' },
+        { id: 43, r: 22, c: 16, color: 'blue' },
+        { id: 44, r: 22, c: 18, color: 'blue' },
+
+        // Center Core Column (below the Row 12 buffer corridor)
+        { id: 1, r: 13, c: 21, color: 'gold', defaultName: '하리보젤리' },
+        { id: 60, r: 15, c: 20, color: 'blue' },
+        { id: 61, r: 15, c: 22, color: 'blue' },
+        { id: 66, r: 17, c: 20, color: 'blue' },
+        { id: 67, r: 17, c: 22, color: 'blue' },
+
+        // Right Inner Column (c = 24, 26)
+        { id: 56, r: 12, c: 24, color: 'blue' },
+        { id: 57, r: 12, c: 26, color: 'blue' },
+
+        { id: 62, r: 14, c: 24, color: 'blue' },
+        { id: 63, r: 14, c: 26, color: 'blue' },
+
+        { id: 68, r: 16, c: 24, color: 'blue' },
+        { id: 69, r: 16, c: 26, color: 'blue' },
+
+        { id: 71, r: 18, c: 24, color: 'blue' },
+        { id: 72, r: 18, c: 26, color: 'blue' },
+
+        // Right Wing
+        { id: 85, r: 12, c: 32, color: 'blue' },
+        { id: 86, r: 13, c: 34, color: 'blue' },
+        { id: 87, r: 13, c: 36, color: 'blue' },
+
+        { id: 88, r: 14, c: 32, color: 'blue' },
+        { id: 89, r: 15, c: 36, color: 'blue' },
+
+        { id: 90, r: 16, c: 32, color: 'blue' },
+        { id: 6, r: 16, c: 34, color: 'lime' },
+        { id: 91, r: 17, c: 36, color: 'blue' },
+
+        { id: 92, r: 18, c: 28, color: 'blue' },
+        { id: 93, r: 18, c: 30, color: 'blue' },
+        { id: 94, r: 18, c: 32, color: 'blue' },
+        { id: 95, r: 18, c: 34, color: 'blue' },
+        { id: 96, r: 19, c: 36, color: 'blue' },
+
+        { id: 97, r: 20, c: 28, color: 'blue' },
+        { id: 98, r: 20, c: 30, color: 'blue' },
+        { id: 99, r: 20, c: 32, color: 'blue' },
+        { id: 100, r: 20, c: 34, color: 'blue' }
+      ];
+
+      // Cyan Flag Icons (1x1 half-unit = 27px x 27px)
+      const FLAGS = [
+        [2, 15], [2, 22], [2, 29],
+        [4, 1], [4, 8], [4, 36],
+        [6, 15], [6, 22], [5, 29],
+        [8, 1], [8, 8], [8, 35],
+        [12, 15], [12, 20], [12, 23], [12, 28],
+        [14, 5], [15, 35],
+        [17, 15], [17, 28],
+        [21, 11], [21, 32], [21, 39],
+        [22, 3]
+      ];
+
+      // Dark Gray Resource Factory Icons (2x2 half-units = 54px x 54px)
+      const FACTORIES = [
+        [4, 30],  // Top right above #74
+        [21, 4],  // Bottom left beside #35
+        [25, 23]  // Bottom center-right in purple territory
+      ];
+
+      // Complete 89 Alliance Members Roster
+      const ALLIANCE_MEMBERS = [
+        // R4 Officers (14)
+        { name: '중학생', rank: 'R4', power: '1B', powerNum: 1000.0, furnace: 'FC5' },
+        { name: 'Bread', rank: 'R4', power: '822.7M', powerNum: 822.7, furnace: 'FC5' },
+        { name: 'nfkfkc', rank: 'R4', power: '544.6M', powerNum: 544.6, furnace: 'FC5' },
+        { name: 'Jon', rank: 'R4', power: '464.8M', powerNum: 464.8, furnace: 'FC5' },
+        { name: 'UNFAZED', rank: 'R4', power: '398.3M', powerNum: 398.3, furnace: 'FC5' },
+        { name: 'Mr Winter', rank: 'R4', power: '364.4M', powerNum: 364.4, furnace: 'FC5' },
+        { name: 'Hanwy', rank: 'R4', power: '335.6M', powerNum: 335.6, furnace: 'FC5' },
+        { name: 'Chanel', rank: 'R4', power: '327.3M', powerNum: 327.3, furnace: 'FC5' },
+        { name: 'DOKKΛEBI', rank: 'R4', power: '313.6M', powerNum: 313.6, furnace: 'FC5' },
+        { name: 'Catᴱᴮˢ', rank: 'R4', power: '302.5M', powerNum: 302.5, furnace: 'FC5' },
+        { name: 'Just flow Clo', rank: 'R4', power: '298M', powerNum: 298.0, furnace: 'FC5' },
+        { name: '수아๑穂茉๑SweetMo', rank: 'R4', power: '293.2M', powerNum: 293.2, furnace: 'FC5' },
+        { name: 'Hamzzi', rank: 'R4', power: '265.4M', powerNum: 265.4, furnace: 'FC5' },
+        { name: 'Happy water', rank: 'R4', power: '221.4M', powerNum: 221.4, furnace: 'FC5' },
+
+        // Members (75)
+        { name: '乂N乂', rank: 'Member', power: '420M', powerNum: 420.0, furnace: 'FC5' },
+        { name: '내가바로영주다', rank: 'Member', power: '353.2M', powerNum: 353.2, furnace: 'FC5' },
+        { name: '유 9 5', rank: 'Member', power: '348.4M', powerNum: 348.4, furnace: 'FC5' },
+        { name: 'MꜱʚAɞ', rank: 'Member', power: '343M', powerNum: 343.0, furnace: 'FC5' },
+        { name: '死にたいですか', rank: 'Member', power: '336M', powerNum: 336.0, furnace: 'FC5' },
+        { name: 'MIC 藍桉', rank: 'Member', power: '333.7M', powerNum: 333.7, furnace: 'FC5' },
+        { name: 'LyNx°', rank: 'Member', power: '326.2M', powerNum: 326.2, furnace: 'FC5' },
+        { name: 'DoWoN', rank: 'Member', power: '322.8M', powerNum: 322.8, furnace: 'FC5' },
+        { name: 'NZie81_', rank: 'Member', power: '319.9M', powerNum: 319.9, furnace: 'FC5' },
+        { name: 'JOY', rank: 'Member', power: '318.5M', powerNum: 318.5, furnace: 'FC5' },
+        { name: 'Montu 의 유령', rank: 'Member', power: '316.3M', powerNum: 316.3, furnace: 'FC5' },
+        { name: 'Jinny', rank: 'Member', power: '311.8M', powerNum: 311.8, furnace: 'FC5' },
+        { name: '玩的就是打压', rank: 'Member', power: '309.7M', powerNum: 309.7, furnace: 'FC5' },
+        { name: 'UnclePartyPooper', rank: 'Member', power: '307.4M', powerNum: 307.4, furnace: 'FC5' },
+        { name: '2000', rank: 'Member', power: '305.8M', powerNum: 305.8, furnace: 'FC5' },
+        { name: 'weiooo611', rank: 'Member', power: '304.8M', powerNum: 304.8, furnace: 'FC5' },
+        { name: 'JayB', rank: 'Member', power: '304.2M', powerNum: 304.2, furnace: 'FC5' },
+        { name: 'Queen Padthai', rank: 'Member', power: '303.2M', powerNum: 303.2, furnace: 'FC5' },
+        { name: 'CHCJ MECJ', rank: 'Member', power: '302.4M', powerNum: 302.4, furnace: 'FC5' },
+        { name: 'LocoRoco', rank: 'Member', power: '300.7M', powerNum: 300.7, furnace: 'FC5' },
+        { name: 'Mandy', rank: 'Member', power: '299.7M', powerNum: 299.7, furnace: 'FC5' },
+        { name: '關你peace', rank: 'Member', power: '299.5M', powerNum: 299.5, furnace: 'FC5' },
+        { name: 'Ricka', rank: 'Member', power: '297.2M', powerNum: 297.2, furnace: 'FC5' },
+        { name: 'Darius', rank: 'Member', power: '296.5M', powerNum: 296.5, furnace: 'FC5' },
+        { name: 'Jojojo', rank: 'Member', power: '294.4M', powerNum: 294.4, furnace: 'FC5' },
+        { name: 'Mood_Rainbow', rank: 'Member', power: '288.4M', powerNum: 288.4, furnace: 'FC5' },
+        { name: '천마신군', rank: 'Member', power: '287.5M', powerNum: 287.5, furnace: 'FC5' },
+        { name: 'Maddd', rank: 'Member', power: '287.1M', powerNum: 287.1, furnace: 'FC5' },
+        { name: 'Dəʍıʎ', rank: 'Member', power: '283.1M', powerNum: 283.1, furnace: 'FC5' },
+        { name: 'McD_eddie', rank: 'Member', power: '282.2M', powerNum: 282.2, furnace: 'FC5' },
+        { name: '고생하셨습니다', rank: 'Member', power: '281.5M', powerNum: 281.5, furnace: 'FC5' },
+        { name: 'Maple Syrup', rank: 'Member', power: '278M', powerNum: 278.0, furnace: 'FC5' },
+        { name: 'nKey', rank: 'Member', power: '275.4M', powerNum: 275.4, furnace: 'FC5' },
+        { name: 'No Name', rank: 'Member', power: '273.7M', powerNum: 273.7, furnace: 'FC5' },
+        { name: 'Dinka', rank: 'Member', power: '273M', powerNum: 273.0, furnace: 'FC5' },
+        { name: 'Ebru', rank: 'Member', power: '268.8M', powerNum: 268.8, furnace: 'FC5' },
+        { name: 'PassionfruitJam', rank: 'Member', power: '266.9M', powerNum: 266.9, furnace: 'FC5' },
+        { name: 'ღ LADY YUKI ღ', rank: 'Member', power: '260.3M', powerNum: 260.3, furnace: 'FC5' },
+        { name: 'eriN', rank: 'Member', power: '256.4M', powerNum: 256.4, furnace: 'FC5' },
+        { name: '피본디', rank: 'Member', power: '256.1M', powerNum: 256.1, furnace: 'FC5' },
+        { name: 'Melody of Misery', rank: 'Member', power: '254.8M', powerNum: 254.8, furnace: 'FC5' },
+        { name: 'hasdhs', rank: 'Member', power: '252.9M', powerNum: 252.9, furnace: 'FC5' },
+        { name: 'Opungg Cute', rank: 'Member', power: '251.6M', powerNum: 251.6, furnace: 'FC5' },
+        { name: '요니잉', rank: 'Member', power: '249.5M', powerNum: 249.5, furnace: 'FC5' },
+        { name: 'lion', rank: 'Member', power: '244.7M', powerNum: 244.7, furnace: 'FC5' },
+        { name: 'EFE09', rank: 'Member', power: '239.2M', powerNum: 239.2, furnace: 'FC5' },
+        { name: '麦当劳', rank: 'Member', power: '239.1M', powerNum: 239.1, furnace: 'FC5' },
+        { name: 'Pablo', rank: 'Member', power: '235.8M', powerNum: 235.8, furnace: 'FC5' },
+        { name: 'Keiii 愛', rank: 'Member', power: '235.1M', powerNum: 235.1, furnace: 'FC5' },
+        { name: 'cocoon', rank: 'Member', power: '234.6M', powerNum: 234.6, furnace: 'FC5' },
+        { name: 'BOOTSINSOCKS', rank: 'Member', power: '234M', powerNum: 234.0, furnace: 'FC5' },
+        { name: 'Mima', rank: 'Member', power: '232.7M', powerNum: 232.7, furnace: 'FC5' },
+        { name: 'Lord Sasuke', rank: 'Member', power: '231.8M', powerNum: 231.8, furnace: 'FC5' },
+        { name: 'Ammmo', rank: 'Member', power: '230.5M', powerNum: 230.5, furnace: 'FC5' },
+        { name: 'Black_firè', rank: 'Member', power: '229.6M', powerNum: 229.6, furnace: 'FC5' },
+        { name: 'Jayz2', rank: 'Member', power: '227.3M', powerNum: 227.3, furnace: 'FC5' },
+        { name: '― ALY', rank: 'Member', power: '224.8M', powerNum: 224.8, furnace: 'FC5' },
+        { name: 'Ahamedos', rank: 'Member', power: '224.6M', powerNum: 224.6, furnace: 'FC5' },
+        { name: 'U 2 5', rank: 'Member', power: '221.8M', powerNum: 221.8, furnace: 'FC5' },
+        { name: 'Mrs,TERRY', rank: 'Member', power: '220.9M', powerNum: 220.9, furnace: 'FC5' },
+        { name: 'Pyrax76', rank: 'Member', power: '219.8M', powerNum: 219.8, furnace: 'FC5' },
+        { name: '君无尘', rank: 'Member', power: '216.6M', powerNum: 216.6, furnace: 'FC4' },
+        { name: '小十三', rank: 'Member', power: '210.5M', powerNum: 210.5, furnace: 'FC5' },
+        { name: 'youngju', rank: 'Member', power: '204.8M', powerNum: 204.8, furnace: 'FC5' },
+        { name: '徐 Xu Mu 木', rank: 'Member', power: '202.5M', powerNum: 202.5, furnace: 'FC5' },
+        { name: "M&M's", rank: 'Member', power: '195.3M', powerNum: 195.3, furnace: 'FC5' },
+        { name: '아린0604', rank: 'Member', power: '193.4M', powerNum: 193.4, furnace: 'FC5' },
+        { name: 'Boz', rank: 'Member', power: '188.2M', powerNum: 188.2, furnace: 'FC5' },
+        { name: 'of The Kings', rank: 'Member', power: '187.5M', powerNum: 187.5, furnace: 'FC5' },
+        { name: 'Abod KSA', rank: 'Member', power: '184M', powerNum: 184.0, furnace: 'FC5' },
+        { name: 'ㅋㅋㅋ', rank: 'Member', power: '182.9M', powerNum: 182.9, furnace: 'FC5' },
+        { name: 'HPO', rank: 'Member', power: '178.5M', powerNum: 178.5, furnace: 'FC4' },
+        { name: 'Muhammettyuksel', rank: 'Member', power: '164.5M', powerNum: 164.5, furnace: 'FC5' },
+        { name: 'MILK', rank: 'Member', power: '164.5M', powerNum: 164.5, furnace: 'FC4' },
+        { name: 'Éowyn', rank: 'Member', power: '153.7M', powerNum: 153.7, furnace: 'FC4' },
+        { name: 'pringles', rank: 'Member', power: '95.4M', powerNum: 95.4, furnace: 'FC1' },
+        { name: 'Baby Joanna長大中', rank: 'Member', power: '28.9M', powerNum: 28.9, furnace: 'Lv.27' }
+      ];
+
+      const SORTED_MEMBERS = [...ALLIANCE_MEMBERS].sort((a, b) => b.powerNum - a.powerNum);
+
+      // App State (Default language: 'en', initial mobile zoom: 0.65)
+      let state = {
+        lang: 'en',
+        cities: {},
+        editingId: null,
+        editingColor: 'blue',
+        tapMemberName: null,
+        searchQuery: '',
+        zoom: window.innerWidth < 768 ? 0.65 : 1.0
+      };
+
+      function t() {
+        return I18N[state.lang] || I18N.en;
+      }
+
+      function initDefaultCities() {
+        const map = {};
+        CITY_LAYOUT.forEach(item => {
+          map[item.id] = {
+            name: item.defaultName || '',
+            color: item.color
+          };
+        });
+        return map;
+      }
+
+      function loadState() {
+        const savedLang = safeStore.get(LANG_STORAGE_KEY);
+        state.lang = (savedLang && I18N[savedLang]) ? savedLang : 'en';
+
+        state.cities = initDefaultCities();
+        const raw = safeStore.get(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.cities) {
+              Object.keys(state.cities).forEach(k => {
+                if (parsed.cities[k]) {
+                  state.cities[k].name = String(parsed.cities[k].name || '');
+                  state.cities[k].color = parsed.cities[k].color || state.cities[k].color;
+                }
+              });
+            }
+          } catch (err) {
+            console.warn('Invalid saved JSON, using default layout.');
+          }
+        }
+      }
+
+      function saveState() {
+        safeStore.set(STORAGE_KEY, JSON.stringify({ cities: state.cities }));
+        updateCounter();
+      }
+
+      function setLanguage(lang) {
+        if (!I18N[lang]) return;
+        state.lang = lang;
+        safeStore.set(LANG_STORAGE_KEY, lang);
+        applyLanguageUI();
+      }
+
+      function applyLanguageUI() {
+        const dict = t();
+        document.documentElement.lang = state.lang;
+        document.title = dict.docTitle;
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === state.lang);
+        });
+
+        document.getElementById('brandTitle').textContent = dict.brandTitle;
+        document.getElementById('searchInput').placeholder = dict.searchPlaceholder;
+        document.getElementById('openMembersBtn').textContent = dict.btnMembers;
+        document.getElementById('openRosterBtn').textContent = dict.btnRoster;
+        document.getElementById('copyShareCodeBtn').textContent = dict.btnShareCode;
+        document.getElementById('openImportBtn').textContent = dict.btnImport;
+        document.getElementById('exportJsonBtn').textContent = dict.btnExportJson;
+        document.getElementById('exportPngBtn').textContent = dict.btnExportPng;
+        document.getElementById('resetMapBtn').textContent = dict.btnReset;
+        document.getElementById('hintText').innerHTML = dict.hintHtml;
+        document.getElementById('centerCoreBtn').textContent = dict.btnCenterCore;
+        document.getElementById('fitScreenBtn').textContent = dict.btnFitScreen;
+        document.getElementById('zoomTextLabel').textContent = dict.zoomLabel;
+
+        // Members Drawer
+        document.getElementById('membersDrawerTitle').textContent = dict.membersDrawerTitle;
+        document.getElementById('memberDrawerStats').textContent = dict.memberDrawerStats;
+        document.getElementById('memberSearchInput').placeholder = dict.memberSearchPlaceholder;
+        const mFilter = document.getElementById('memberFilterSelect');
+        mFilter.options[0].textContent = dict.filterAll;
+        mFilter.options[1].textContent = dict.filterUnassigned;
+        mFilter.options[2].textContent = dict.filterAssigned;
+        mFilter.options[3].textContent = dict.filterR4;
+        document.getElementById('autoFillPowerBtn').textContent = dict.btnAutoFill;
+
+        // Roster Drawer
+        document.getElementById('rosterDrawerTitle').textContent = dict.rosterDrawerTitle;
+        document.getElementById('rosterDrawerSub').textContent = dict.rosterDrawerSub;
+        const rFilter = document.getElementById('rosterFilterSelect');
+        rFilter.options[0].textContent = dict.rosterFilterAll;
+        rFilter.options[1].textContent = dict.rosterFilterFilled;
+        rFilter.options[2].textContent = dict.rosterFilterEmpty;
+        document.getElementById('copyTextListBtn').textContent = dict.btnCopyTextList;
+
+        // Edit Modal
+        document.getElementById('modalEditTitle').textContent = dict.modalEditTitle;
+        document.getElementById('modalInputLabel').textContent = dict.modalInputLabel;
+        document.getElementById('modalNameInput').placeholder = dict.modalInputPlaceholder;
+        document.getElementById('modalQuickPickLabel').textContent = dict.modalQuickPickLabel;
+        document.getElementById('modalUnassignedOnlyLabel').textContent = dict.modalUnassignedOnly;
+        document.getElementById('modalColorLabel').textContent = dict.modalColorLabel;
+        document.querySelector('[data-color="blue"]').textContent = dict.colorBlue;
+        document.querySelector('[data-color="gold"]').textContent = dict.colorGold;
+        document.querySelector('[data-color="lime"]').textContent = dict.colorLime;
+        document.querySelector('[data-color="pink"]').textContent = dict.colorPink;
+        document.querySelector('[data-color="purple"]').textContent = dict.colorPurple;
+        document.getElementById('prevTileBtn').textContent = dict.btnPrev;
+        document.getElementById('nextTileBtn').textContent = dict.btnNext;
+        document.getElementById('clearTileBtn').textContent = dict.btnClear;
+        document.getElementById('saveTileBtn').textContent = dict.btnSave;
+
+        // Import Modal
+        document.getElementById('importModalTitle').textContent = dict.importModalTitle;
+        document.getElementById('importModeLabel').textContent = dict.importModeLabel;
+        const impSelect = document.getElementById('importModeSelect');
+        impSelect.options[0].textContent = dict.importModeMerge;
+        impSelect.options[1].textContent = dict.importModeOverwrite;
+        document.getElementById('importTextLabel').textContent = dict.importTextLabel;
+        document.getElementById('importTextArea').placeholder = dict.importTextPlaceholder;
+        document.getElementById('importFileLabel').textContent = dict.importFileLabel;
+        document.getElementById('dropZoneText').textContent = dict.dropZoneText;
+        document.getElementById('cancelImportBtn').textContent = dict.btnCancel;
+        document.getElementById('confirmImportBtn').textContent = dict.btnConfirmImport;
+
+        // Floating Tap Banner
+        document.getElementById('cancelTapModeBtn').textContent = dict.btnDone;
+        if (state.tapMemberName) {
+          document.getElementById('floatingTapText').textContent = dict.floatingTapText(state.tapMemberName);
+        }
+
+        updateCounter();
+        renderTiles();
+        renderMembersDrawer();
+        if (document.getElementById('rosterDrawer').classList.contains('open')) {
+          renderRosterDrawer();
+        }
+      }
+
+      function getFilledCount() {
+        let filled = 0;
+        for (let i = 1; i <= 100; i++) {
+          if (state.cities[i] && state.cities[i].name.trim()) filled++;
+        }
+        return filled;
+      }
+
+      function updateCounter() {
+        document.getElementById('assignedCounter').textContent = t().assignedCounter(getFilledCount());
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Inline SVGs
+      function getBearSvg() {
+        return `<svg width="42" height="38" viewBox="0 0 64 58" fill="none">
+          <circle cx="14" cy="14" r="9" fill="#ffffff"/>
+          <circle cx="50" cy="14" r="9" fill="#ffffff"/>
+          <circle cx="14" cy="14" r="4" fill="#09090b"/>
+          <circle cx="50" cy="14" r="4" fill="#09090b"/>
+          <ellipse cx="32" cy="33" rx="23" ry="20" fill="#ffffff"/>
+          <circle cx="23" cy="28" r="3" fill="#09090b"/>
+          <circle cx="41" cy="28" r="3" fill="#09090b"/>
+          <ellipse cx="32" cy="36" rx="5.5" ry="4" fill="#09090b"/>
+          <path d="M27 42 Q32 46 37 42" stroke="#09090b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>`;
+      }
+
+      function getCastleSvg() {
+        return `<svg width="56" height="52" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M10 54 V28 H18 V34 H24 V20 H40 V34 H46 V28 H54 V54 Z"/>
+          <path d="M10 28 V22 H14 V25 H18 V22 H22 V28"/>
+          <path d="M42 28 V22 H46 V25 H50 V22 H54 V28"/>
+          <path d="M24 20 V14 H28 V17 H32 V14 H36 V17 H40 V20"/>
+          <path d="M27 54 V42 A5 5 0 0 1 37 42 V54"/>
+        </svg>`;
+      }
+
+      function getFactorySvg() {
+        return `<svg width="32" height="32" viewBox="0 0 36 36" fill="#ffffff">
+          <path d="M4 30 V16 L13 21 V16 L22 21 V16 L32 21 V30 Z"/>
+          <rect x="25" y="7" width="4" height="10" rx="1"/>
+          <circle cx="29" cy="4" r="2.2"/>
+          <circle cx="33" cy="3" r="1.6"/>
+        </svg>`;
+      }
+
+      function getFlagSvg() {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff">
+          <path d="M6 3v18h2v-7h9l-2-4 2-4H8V3H6z"/>
+        </svg>`;
+      }
+
+      function renderStaticMapElements() {
+        const zonesLayer = document.getElementById('zonesLayer');
+        const structLayer = document.getElementById('structuresLayer');
+
+        // 1) Central grey-tinted domain zone (rows 9..19, cols 15..28)
+        // 2) Bottom purple-tinted territory zone (rows 19..27, cols 19..28)
+        zonesLayer.innerHTML = `
+          <div class="zone-box" style="left:${15 * UNIT}px; top:${9 * UNIT}px; width:${13 * UNIT}px; height:${10 * UNIT}px; background:var(--center-zone);"></div>
+          <div class="zone-box" style="left:${19 * UNIT}px; top:${19 * UNIT}px; width:${9 * UNIT}px; height:${8 * UNIT}px; background:var(--purple-zone);"></div>
+        `;
+
+        let html = '';
+
+        // 4 Bear Traps (each 3x3 half-units = 81px x 81px)
+        const bears = [
+          { r: 12, c: 12, label: 'BT2 13:00 UTC' },
+          { r: 15, c: 12, label: 'BT3' },
+          { r: 12, c: 29, label: 'BT1 21:00 UTC' },
+          { r: 15, c: 29, label: 'BT4' }
+        ];
+        bears.forEach(b => {
+          html += `
+            <div class="struct-bear" style="left:${b.c * UNIT}px; top:${b.r * UNIT}px;">
+              <div class="bear-label">${b.label}</div>
+              ${getBearSvg()}
+            </div>
+          `;
+        });
+
+        // Purple Alliance HQ Castle (3x3 half-units at Row 19..22, Col 20..23)
+        html += `
+          <div class="struct-castle" style="left:${20 * UNIT}px; top:${19 * UNIT}px;">
+            ${getCastleSvg()}
+          </div>
+        `;
+
+        // Resource Factories (2x2 half-units = 54px x 54px)
+        FACTORIES.forEach(([r, c]) => {
+          html += `
+            <div class="struct-factory" style="left:${c * UNIT}px; top:${r * UNIT}px;">
+              ${getFactorySvg()}
+            </div>
+          `;
+        });
+
+        // Cyan Flags (1x1 half-unit = 27px x 27px)
+        FLAGS.forEach(([r, c]) => {
+          html += `
+            <div class="struct-flag" style="left:${c * UNIT}px; top:${r * UNIT}px;">
+              ${getFlagSvg()}
+            </div>
+          `;
+        });
+
+        structLayer.innerHTML = html;
+      }
+
+      function renderTiles() {
+        const layer = document.getElementById('tilesLayer');
+        const q = state.searchQuery.trim().toLowerCase();
+        const dict = t();
+
+        layer.innerHTML = CITY_LAYOUT.map(item => {
+          const data = state.cities[item.id] || { name: '', color: item.color };
+          const isMatch = q && (String(item.id) === q || data.name.toLowerCase().includes(q));
+          const isSelected = state.editingId === item.id;
+          const colorCls = data.color !== 'blue' ? `color-${data.color}` : '';
+
+          return `
+            <div
+              class="city-tile ${colorCls} ${isSelected ? 'is-selected' : ''} ${isMatch ? 'search-hit' : ''} ${state.tapMemberName ? 'tap-ready' : ''}"
+              data-id="${item.id}"
+              style="left:${item.c * UNIT}px; top:${item.r * UNIT}px;"
+              title="#${item.id}${data.name ? ' - ' + data.name : dict.tileTooltipEmpty}"
+            >
+              <span class="tile-num">${item.id}</span>
+              ${data.name ? `<span class="tile-name">${escapeHtml(data.name)}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        layer.querySelectorAll('.city-tile').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = Number(el.dataset.id);
+            if (state.tapMemberName) {
+              placeMemberByTap(state.tapMemberName, id);
+            } else {
+              openEditModal(id);
+            }
+          });
+        });
+      }
+
+      function getMemberCells(memberName) {
+        const target = memberName.trim().toLowerCase();
+        const res = [];
+        for (let i = 1; i <= 100; i++) {
+          const n = (state.cities[i]?.name || '').trim().toLowerCase();
+          if (n && n === target) res.push(i);
+        }
+        return res;
+      }
+
+      function placeMemberByTap(memberName, cityId) {
+        const dict = t();
+        state.cities[cityId].name = memberName;
+        saveState();
+        showToast(dict.toastPlaced(memberName, cityId));
+
+        const nextUnassigned = SORTED_MEMBERS.find(m => getMemberCells(m.name).length === 0);
+        if (nextUnassigned) {
+          setTapMode(nextUnassigned.name);
+        } else {
+          setTapMode(null);
+          showToast(dict.toastAllPlaced);
+        }
+        renderTiles();
+        renderMembersDrawer();
+      }
+
+      function setTapMode(memberName) {
+        state.tapMemberName = memberName;
+        const banner = document.getElementById('floatingTapBanner');
+        if (memberName) {
+          document.getElementById('floatingTapText').textContent = t().floatingTapText(memberName);
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+        renderTiles();
+        renderMembersDrawer();
+      }
+
+      function openEditModal(id) {
+        state.editingId = id;
+        const data = state.cities[id];
+        state.editingColor = data.color || 'blue';
+
+        document.getElementById('modalTileBadge').textContent = `#${id}`;
+        const input = document.getElementById('modalNameInput');
+        input.value = data.name || '';
+
+        updateColorSwatchUI();
+        renderModalMemberChips('');
+        renderTiles();
+
+        document.getElementById('editTileModal').classList.add('open');
+        setTimeout(() => input.focus(), 50);
+      }
+
+      function closeEditModal() {
+        state.editingId = null;
+        document.getElementById('editTileModal').classList.remove('open');
+        renderTiles();
+      }
+
+      function saveEditModal(nextStep = 0) {
+        const id = state.editingId;
+        if (!id) return;
+        const val = document.getElementById('modalNameInput').value.trim();
+        state.cities[id].name = val;
+        state.cities[id].color = state.editingColor;
+        saveState();
+        renderTiles();
+
+        if (nextStep !== 0) {
+          let nextId = id + nextStep;
+          if (nextId > 100) nextId = 1;
+          if (nextId < 1) nextId = 100;
+          openEditModal(nextId);
+        } else {
+          closeEditModal();
+        }
+      }
+
+      function updateColorSwatchUI() {
+        document.querySelectorAll('#colorSwatches .swatch-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.color === state.editingColor);
+        });
+      }
+
+      function renderModalMemberChips(keyword) {
+        const pool = document.getElementById('modalMemberChips');
+        const onlyUnassigned = document.getElementById('modalOnlyUnassigned').checked;
+        const kw = keyword.trim().toLowerCase();
+
+        const list = SORTED_MEMBERS.filter(m => {
+          const cells = getMemberCells(m.name);
+          if (onlyUnassigned && cells.length > 0) return false;
+          if (kw && !m.name.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        if (list.length === 0) {
+          pool.innerHTML = `<span style="font-size:12px; color:#94a3b8;">${t().noMatchingMembers}</span>`;
+          return;
+        }
+
+        pool.innerHTML = list.map(m => {
+          const isR4 = m.rank === 'R4';
+          const cells = getMemberCells(m.name);
+          return `
+            <button type="button" class="member-chip ${isR4 ? 'r4' : ''}" data-pick="${escapeHtml(m.name)}">
+              ${isR4 ? '<span style="color:#d97706; font-weight:900;">[R4]</span>' : ''}
+              <span>${escapeHtml(m.name)}</span>
+              <span style="font-size:10px; color:#64748b;">${m.power}</span>
+              ${cells.length ? `<span style="color:#059669; font-size:10px;">(#${cells.join(',')})</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        pool.querySelectorAll('.member-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('modalNameInput').value = btn.dataset.pick;
+            saveEditModal(0);
+          });
+        });
+      }
+
+      function renderMembersDrawer() {
+        const body = document.getElementById('membersListBody');
+        const kw = document.getElementById('memberSearchInput').value.trim().toLowerCase();
+        const filter = document.getElementById('memberFilterSelect').value;
+        const dict = t();
+
+        let assignedCount = 0;
+        SORTED_MEMBERS.forEach(m => {
+          if (getMemberCells(m.name).length > 0) assignedCount++;
+        });
+        document.getElementById('memberPlacedSummary').textContent = dict.memberPlacedSummary(assignedCount, SORTED_MEMBERS.length);
+
+        const filtered = SORTED_MEMBERS.filter(m => {
+          const cells = getMemberCells(m.name);
+          if (filter === 'unassigned' && cells.length > 0) return false;
+          if (filter === 'assigned' && cells.length === 0) return false;
+          if (filter === 'R4' && m.rank !== 'R4') return false;
+          if (kw && !m.name.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        body.innerHTML = filtered.map((m, idx) => {
+          const cells = getMemberCells(m.name);
+          const isAssigned = cells.length > 0;
+          const isTap = state.tapMemberName === m.name;
+          const isR4 = m.rank === 'R4';
+
+          return `
+            <div class="member-card ${isTap ? 'active-tap' : ''}">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-size:11px; color:#94a3b8; font-weight:700;">#${idx + 1}</span>
+                  ${isR4 ? '<span class="badge-r4">R4</span>' : ''}
+                  <span style="font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.name)}</span>
+                </div>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">⚔️ ${m.power} · 🔥 ${m.furnace}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                ${isAssigned
+                  ? `<button type="button" class="badge-cell" data-locate="${cells[0]}">📍 #${cells.join(', #')}</button>`
+                  : `<span style="font-size:11px; color:#94a3b8;">${dict.unassignedTag}</span>`
+                }
+                <button type="button" class="btn ${isTap ? 'btn-emerald' : 'btn-violet'}" style="padding:5px 9px; font-size:11px;" data-tap="${escapeHtml(m.name)}">
+                  ${isTap ? dict.btnWaitingTap : dict.btnQuickAssign}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.querySelectorAll('[data-tap]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.tap;
+            if (state.tapMemberName === name) {
+              setTapMode(null);
+            } else {
+              setTapMode(name);
+              closeAllDrawers();
+              showToast(dict.toastSelectedTap(name));
+            }
+          });
+        });
+
+        body.querySelectorAll('[data-locate]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cid = Number(btn.dataset.locate);
+            closeAllDrawers();
+            state.searchQuery = String(cid);
+            document.getElementById('searchInput').value = String(cid);
+            renderTiles();
+            scrollToCell(cid);
+          });
+        });
+      }
+
+      function renderRosterDrawer() {
+        const body = document.getElementById('rosterListBody');
+        const filter = document.getElementById('rosterFilterSelect').value;
+        const dict = t();
+
+        const rows = [];
+        for (let i = 1; i <= 100; i++) {
+          const name = state.cities[i]?.name || '';
+          if (filter === 'filled' && !name.trim()) continue;
+          if (filter === 'empty' && name.trim()) continue;
+          rows.push({ id: i, name });
+        }
+
+        body.innerHTML = rows.map(r => `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:42px; font-size:12px; font-weight:800; color:#33617d;">#${r.id}</span>
+            <input type="text" class="text-input roster-inline-input" data-cid="${r.id}" value="${escapeHtml(r.name)}" placeholder="${dict.emptySlotPlaceholder}" style="padding:6px 10px; font-size:13px;" />
+          </div>
+        `).join('');
+
+        body.querySelectorAll('.roster-inline-input').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const cid = Number(e.target.dataset.cid);
+            state.cities[cid].name = e.target.value.trim();
+            saveState();
+            renderTiles();
+          });
+        });
+      }
+
+      function closeAllDrawers() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.getElementById('membersDrawer').classList.remove('open');
+        document.getElementById('rosterDrawer').classList.remove('open');
+      }
+
+      function getDefaultColor(id) {
+        const found = CITY_LAYOUT.find(x => x.id === id);
+        return found ? found.color : 'blue';
+      }
+
+      function encodeShareCode() {
+        const compact = {};
+        for (let i = 1; i <= 100; i++) {
+          const c = state.cities[i];
+          if (c && (c.name.trim() || c.color !== getDefaultColor(i))) {
+            compact[i] = [c.name.trim(), c.color];
+          }
+        }
+        const jsonStr = JSON.stringify(compact);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return 'EBS#' + btoa(bin);
+      }
+
+      function applyImportedData(rawText, mode) {
+        const trimmed = rawText.trim();
+        if (!trimmed) return 0;
+
+        let incoming = {};
+
+        if (trimmed.startsWith('EBS#')) {
+          const b64 = trimmed.slice(4).trim();
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const jsonStr = new TextDecoder().decode(bytes);
+          const parsed = JSON.parse(jsonStr);
+          Object.keys(parsed).forEach(k => {
+            const id = Number(k);
+            if (state.cities[id]) {
+              const val = parsed[k];
+              if (Array.isArray(val)) {
+                incoming[id] = { name: String(val[0] || ''), color: val[1] || getDefaultColor(id) };
+              } else if (typeof val === 'object') {
+                incoming[id] = { name: String(val.name || ''), color: val.color || getDefaultColor(id) };
+              }
+            }
+          });
+        } else if (trimmed.startsWith('{')) {
+          const parsed = JSON.parse(trimmed);
+          const src = parsed.cities || parsed;
+          Object.keys(src).forEach(k => {
+            const id = Number(k);
+            if (state.cities[id] && src[k]) {
+              incoming[id] = {
+                name: String(src[k].name || ''),
+                color: src[k].color || getDefaultColor(id)
+              };
+            }
+          });
+        } else {
+          trimmed.split(/\r?\n/).forEach(line => {
+            const m = line.trim().match(/^#?(\d{1,3})[\s:：,，\t-]+(.+)$/);
+            if (m) {
+              const id = Number(m[1]);
+              if (state.cities[id]) {
+                incoming[id] = { name: m[2].trim(), color: state.cities[id].color };
+              }
+            }
+          });
+        }
+
+        let updated = 0;
+        if (mode === 'overwrite') {
+          state.cities = initDefaultCities();
+          for (let i = 1; i <= 100; i++) {
+            if (incoming[i]) {
+              state.cities[i] = { ...incoming[i] };
+              updated++;
+            }
+          }
+        } else {
+          for (let i = 1; i <= 100; i++) {
+            if (incoming[i] && incoming[i].name.trim()) {
+              if (!state.cities[i].name.trim()) {
+                state.cities[i].name = incoming[i].name.trim();
+                state.cities[i].color = incoming[i].color;
+                updated++;
+              }
+            }
+          }
+        }
+
+        saveState();
+        renderTiles();
+        renderMembersDrawer();
+        return updated;
+      }
+
+      // Export 2x High-DPI PNG with Exact Half-Unit Coordinates & Localized Legend
+      function exportHighResPng() {
+        const dict = t();
+        const scale = 2;
+        const W = MAP_W;
+        const H = MAP_H + 44;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // 1. Background & Grid (54px grid lines)
+        ctx.fillStyle = '#eef8fc';
+        ctx.fillRect(0, 0, W, MAP_H);
+        ctx.strokeStyle = '#d6ecf5';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 54) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_H); ctx.stroke();
+        }
+        for (let y = 0; y <= MAP_H; y += 54) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // 2. Central Grey Zone & Bottom Purple Zone
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.14)';
+        ctx.fillRect(15 * UNIT, 9 * UNIT, 13 * UNIT, 10 * UNIT);
+        ctx.fillStyle = 'rgba(168, 127, 189, 0.22)';
+        ctx.fillRect(19 * UNIT, 19 * UNIT, 9 * UNIT, 8 * UNIT);
+
+        // 3. Header
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 220, 96);
+        ctx.fillStyle = '#0a0a0a';
+        ctx.font = '900 62px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('EBS', 26, 70);
+        ctx.font = '800 30px sans-serif';
+        ctx.fillText('Domain Bonuses: 74 Cities', 26, 134);
+
+        // 4. Flags (1x1 unit = 27x27)
+        FLAGS.forEach(([r, c]) => {
+          const x = c * UNIT;
+          const y = r * UNIT;
+          ctx.fillStyle = '#56ccf2';
+          ctx.fillRect(x, y, 27, 27);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x + 7, y + 5, 2.5, 16);
+          ctx.fillRect(x + 9, y + 6, 10, 7);
+        });
+
+        // 5. Factories (2x2 units = 54x54)
+        FACTORIES.forEach(([r, c]) => {
+          const x = c * UNIT;
+          const y = r * UNIT;
+          ctx.fillStyle = '#4a4a4a';
+          ctx.fillRect(x, y, 54, 54);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x + 12, y + 27, 30, 15);
+          ctx.fillRect(x + 34, y + 14, 5, 15);
+        });
+
+        // 6. 4 Bear Traps (3x3 units = 81x81)
+        const bears = [
+          { r: 12, c: 12, label: 'BT2 13:00 UTC' },
+          { r: 15, c: 12, label: 'BT3' },
+          { r: 12, c: 29, label: 'BT1 21:00 UTC' },
+          { r: 15, c: 29, label: 'BT4' }
+        ];
+        bears.forEach(b => {
+          const x = b.c * UNIT;
+          const y = b.r * UNIT;
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(x, y, 81, 81);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 8.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(b.label, x + 40.5, y + 14);
+          ctx.beginPath(); ctx.arc(x + 26, y + 32, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + 55, y + 32, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + 40.5, y + 50, 18, 15, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#09090b';
+          ctx.beginPath(); ctx.arc(x + 34, y + 46, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + 47, y + 46, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + 40.5, y + 53, 4, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // 7. Purple HQ Castle (3x3 units = 81x81 at r=19, c=20)
+        const cx = 20 * UNIT;
+        const cy = 19 * UNIT;
+        ctx.fillStyle = '#6a2c70';
+        ctx.fillRect(cx, cy, 81, 81);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx + 16, cy + 34, 49, 30);
+        ctx.strokeRect(cx + 30, cy + 20, 21, 14);
+
+        // 8. Seamless City Tiles (2x2 units = 54x54)
+        const colorMap = {
+          blue: { bg: '#33617d', fg: '#ffffff' },
+          gold: { bg: '#e8dc6b', fg: '#1e293b' },
+          lime: { bg: '#d9e645', fg: '#1e293b' },
+          pink: { bg: '#ee3a63', fg: '#ffffff' },
+          purple: { bg: '#7e22ce', fg: '#ffffff' }
+        };
+
+        CITY_LAYOUT.forEach(item => {
+          const data = state.cities[item.id] || { name: '', color: item.color };
+          const theme = colorMap[data.color] || colorMap.blue;
+          const x = item.c * UNIT;
+          const y = item.r * UNIT;
+
+          ctx.fillStyle = theme.bg;
+          ctx.fillRect(x, y, 54, 54);
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, 53, 53);
+
+          ctx.fillStyle = theme.fg;
+          ctx.textAlign = 'center';
+          ctx.font = '800 13px sans-serif';
+          ctx.fillText(String(item.id), x + 27, y + (data.name ? 21 : 31));
+          if (data.name) {
+            ctx.font = '700 10px sans-serif';
+            const label = data.name.length > 9 ? data.name.slice(0, 8) + '…' : data.name;
+            ctx.fillText(label, x + 27, y + 39);
+          }
+        });
+
+        // 9. Localized Legend Footer
+        const fy = MAP_H;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, fy, W, 44);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 14px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`EBS Alliance Territory Map  |  ${dict.pngLegendAssigned(getFilledCount())}`, 24, fy + 27);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(`■ ${dict.pngLegendGold}    ■ ${dict.pngLegendBear} (BT1–BT4)    ■ ${dict.pngLegendHQ}`, W - 24, fy + 27);
+
+        const link = document.createElement('a');
+        link.download = `EBS_City_Map_${state.lang.toUpperCase()}_${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(dict.toastPngDownloaded);
+      }
+
+      // Explicit Sizer + Scale so mobile scrollbars work reliably without clipping
+      function setZoom(val) {
+        state.zoom = Math.max(0.32, Math.min(1.5, Number(val.toFixed(2))));
+        const sizer = document.getElementById('mapScrollSizer');
+        const board = document.getElementById('mapBoard');
+        sizer.style.width = `${Math.round(MAP_W * state.zoom)}px`;
+        sizer.style.height = `${Math.round(MAP_H * state.zoom)}px`;
+        board.style.transform = `scale(${state.zoom})`;
+        document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function fitToScreen() {
+        const vp = document.getElementById('mapViewport');
+        const availW = Math.max(300, vp.clientWidth - 24);
+        setZoom(Math.min(1.0, availW / MAP_W));
+      }
+
+      // Scroll viewport directly to center on #1 core tile (r=13, c=21)
+      function scrollToCell(id) {
+        const item = CITY_LAYOUT.find(x => x.id === id) || CITY_LAYOUT.find(x => x.id === 1);
+        if (!item) return;
+        const vp = document.getElementById('mapViewport');
+        const targetX = ((item.c + 1) * UNIT) * state.zoom;
+        const targetY = ((item.r + 1) * UNIT) * state.zoom;
+        vp.scrollTo({
+          left: Math.max(0, targetX - vp.clientWidth / 2 + 12),
+          top: Math.max(0, targetY - vp.clientHeight / 2 + 12),
+          behavior: 'smooth'
+        });
+      }
+
+      function handleJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById('importTextArea').value = ev.target.result;
+        };
+        reader.readAsText(file);
+      }
+
+      function bindEvents() {
+        // Language switcher
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
+
+        // Search input
+        document.getElementById('searchInput').addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          renderTiles();
+        });
+
+        // Zoom & Center controls
+        document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(state.zoom + 0.15));
+        document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(state.zoom - 0.15));
+        document.getElementById('centerCoreBtn').addEventListener('click', () => scrollToCell(1));
+        document.getElementById('fitScreenBtn').addEventListener('click', fitToScreen);
+
+        // Members drawer
+        document.getElementById('openMembersBtn').addEventListener('click', () => {
+          closeAllDrawers();
+          renderMembersDrawer();
+          document.getElementById('drawerBackdrop').classList.add('open');
+          document.getElementById('membersDrawer').classList.add('open');
+        });
+        document.getElementById('closeMembersDrawer').addEventListener('click', closeAllDrawers);
+        document.getElementById('memberSearchInput').addEventListener('input', renderMembersDrawer);
+        document.getElementById('memberFilterSelect').addEventListener('change', renderMembersDrawer);
+
+        document.getElementById('autoFillPowerBtn').addEventListener('click', () => {
+          const unassigned = SORTED_MEMBERS.filter(m => getMemberCells(m.name).length === 0);
+          let count = 0;
+          for (let i = 1; i <= 100 && count < unassigned.length; i++) {
+            if (!state.cities[i].name.trim()) {
+              state.cities[i].name = unassigned[count].name;
+              count++;
+            }
+          }
+          saveState();
+          renderTiles();
+          renderMembersDrawer();
+          showToast(t().toastAutoFilled(count));
+        });
+
+        // City list drawer
+        document.getElementById('openRosterBtn').addEventListener('click', () => {
+          closeAllDrawers();
+          renderRosterDrawer();
+          document.getElementById('drawerBackdrop').classList.add('open');
+          document.getElementById('rosterDrawer').classList.add('open');
+        });
+        document.getElementById('closeRosterDrawer').addEventListener('click', closeAllDrawers);
+        document.getElementById('rosterFilterSelect').addEventListener('change', renderRosterDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeAllDrawers);
+
+        document.getElementById('copyTextListBtn').addEventListener('click', () => {
+          const lines = [];
+          for (let i = 1; i <= 100; i++) {
+            if (state.cities[i].name.trim()) lines.push(`${i}: ${state.cities[i].name.trim()}`);
+          }
+          copyText(lines.join('\n') || 'Empty');
+          showToast(t().toastCopiedList);
+        });
+
+        // Cell edit modal
+        document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('saveTileBtn').addEventListener('click', () => saveEditModal(0));
+        document.getElementById('prevTileBtn').addEventListener('click', () => saveEditModal(-1));
+        document.getElementById('nextTileBtn').addEventListener('click', () => saveEditModal(1));
+        document.getElementById('clearTileBtn').addEventListener('click', () => {
+          document.getElementById('modalNameInput').value = '';
+          saveEditModal(0);
+        });
+
+        document.getElementById('modalNameInput').addEventListener('input', e => {
+          renderModalMemberChips(e.target.value);
+        });
+        document.getElementById('modalNameInput').addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveEditModal(0);
+          } else if (e.key === 'Escape') {
+            closeEditModal();
+          }
+        });
+        document.getElementById('modalOnlyUnassigned').addEventListener('change', () => {
+          renderModalMemberChips(document.getElementById('modalNameInput').value);
+        });
+
+        document.querySelectorAll('#colorSwatches .swatch-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.editingColor = btn.dataset.color;
+            updateColorSwatchUI();
+          });
+        });
+
+        document.getElementById('cancelTapModeBtn').addEventListener('click', () => setTapMode(null));
+
+        // Share code
+        document.getElementById('copyShareCodeBtn').addEventListener('click', () => {
+          copyText(encodeShareCode());
+          showToast(t().toastCopiedShare);
+        });
+
+        // Import modal + drag-and-drop JSON
+        document.getElementById('openImportBtn').addEventListener('click', () => {
+          document.getElementById('importTextArea').value = '';
+          document.getElementById('importFileInput').value = '';
+          document.getElementById('importModal').classList.add('open');
+        });
+        document.getElementById('closeImportModal').addEventListener('click', () => {
+          document.getElementById('importModal').classList.remove('open');
+        });
+        document.getElementById('cancelImportBtn').addEventListener('click', () => {
+          document.getElementById('importModal').classList.remove('open');
+        });
+
+        const dropZone = document.getElementById('jsonDropZone');
+        const fileInput = document.getElementById('importFileInput');
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => handleJsonFile(e.target.files[0]));
+        dropZone.addEventListener('dragover', e => {
+          e.preventDefault();
+          dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+          e.preventDefault();
+          dropZone.classList.remove('dragover');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleJsonFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        document.getElementById('confirmImportBtn').addEventListener('click', () => {
+          try {
+            const raw = document.getElementById('importTextArea').value;
+            const mode = document.getElementById('importModeSelect').value;
+            const count = applyImportedData(raw, mode);
+            document.getElementById('importModal').classList.remove('open');
+            showToast(t().toastImportSuccess(count));
+          } catch (err) {
+            showToast(t().toastImportError);
+          }
+        });
+
+        // Export JSON
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ cities: state.cities }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `EBS_City_Layout_${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          showToast(t().toastJsonDownloaded);
+        });
+
+        // Export HD PNG
+        document.getElementById('exportPngBtn').addEventListener('click', exportHighResPng);
+
+        // Reset with two-step confirmation
+        let resetConfirmPending = false;
+        const resetBtn = document.getElementById('resetMapBtn');
+        resetBtn.addEventListener('click', () => {
+          const dict = t();
+          if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            resetBtn.textContent = dict.btnResetConfirm;
+            setTimeout(() => {
+              resetConfirmPending = false;
+              resetBtn.textContent = t().btnReset;
+            }, 3000);
+          } else {
+            resetConfirmPending = false;
+            resetBtn.textContent = dict.btnReset;
+            state.cities = initDefaultCities();
+            setTapMode(null);
+            saveState();
+            renderTiles();
+            renderMembersDrawer();
+            showToast(dict.toastResetDone);
+          }
+        });
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // Initialize App immediately & center on core #1 tile
+      loadState();
+      renderStaticMapElements();
+      bindEvents();
+      setZoom(state.zoom);
+      applyLanguageUI();
+      setTimeout(() => scrollToCell(1), 60);
+    })();
+  </script>
+</body>
+</html>
